@@ -1,0 +1,6 @@
+# Copy to android/key.properties before a Play Store upload.
+# Do not commit the real file or the keystore.
+storePassword=REPLACE_WITH_STORE_PASSWORD
+keyPassword=REPLACE_WITH_KEY_PASSWORD
+keyAlias=upload
+storeFile=upload-keystore.jks

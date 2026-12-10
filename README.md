@@ -96,20 +96,21 @@ Until those exist, `autoVerify` will not claim the domain. The custom scheme `si
 
 ## Android signing
 
-Release builds use `android/key.properties` when that file exists. Copy `android/key.properties.example` and point it at an upload keystore you create yourself. Do not commit the keystore or the real properties file.
+`dist/SIRAJ-MUSLIM-1.0.0.aab` is the Play Console upload. It is signed with a release certificate, not the Android debug certificate:
 
-Without `key.properties`, release artifacts are signed with the local Android debug certificate so they can be installed for testing. Google Play will reject that signature. The certificate on the build produced here is `CN=Android Debug`, SHA-256 `dcb4ef0e68ff204b5b172a771627ba2d843ecbdaf7b5b1b0e6e1fd1a2a372cb7`.
+- Owner: `CN=SIRAJ MUSLIM, OU=Mobile, O=SIRAJ MUSLIM, C=US`
+- Alias: `upload`
+- SHA-256: `A0:DF:AD:13:97:F1:A2:80:25:EE:CA:F7:45:A3:D3:8C:21:E3:0E:C1:C7:C8:15:5B:83:BA:14:C3:2E:5A:DD:59`
+- Valid until 27 April 2054
 
-```bash
-keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA \
-  -keysize 2048 -validity 10000 -alias upload
-```
-
-Place `upload-keystore.jks` next to `android/` (it is gitignored) and fill in `android/key.properties`. Then:
+The private key is not stored in git. An encrypted copy is `dist/siraj-upload-keystore.enc`. Decrypt it with the password that was delivered with the bundle:
 
 ```bash
-flutter build appbundle --release
+openssl enc -d -aes-256-cbc -pbkdf2 \
+  -in dist/siraj-upload-keystore.enc -out upload-keystore.jks
 ```
+
+Keep that keystore. Every later Play upload has to be signed with the same key. `android/key.properties` and `*.jks` stay gitignored. The APK in `dist/` is the earlier debug-signed file for sideloading. Play Console will reject that APK.
 
 ## iOS archive
 
@@ -139,11 +140,11 @@ Deployment target is iOS 15. The launch storyboard shows the splash PNG with asp
 | `flutter analyze` | No issues found |
 | `flutter test` | 20 tests passed |
 | `flutter build apk --debug` | Built `build/app/outputs/flutter-apk/app-debug.apk` (171 MB) |
-| `flutter build apk --release` | Built `build/app/outputs/flutter-apk/app-release.apk` (58.7 MB) |
-| `flutter build appbundle --release` | Built `build/app/outputs/bundle/release/app-release.aab` (59.3 MB) |
+| `flutter build apk --release` | Built `build/app/outputs/flutter-apk/app-release.apk` (58.7 MB), debug-signed sideload build |
+| `flutter build appbundle --release` | Rebuilt 10 December 2026. `dist/SIRAJ-MUSLIM-1.0.0.aab` (57 MB), release-signed |
 | iOS archive | Not run. No macOS or Xcode |
 
-The release APK and AAB are debug-signed, as described above. `build/` is gitignored, so regenerate them with the Flutter commands. They were produced on this machine and are not part of the git history.
+`flutter analyze` reported no issues and `flutter test` passed 20 tests again on 10 December 2026, after the media-permission change. Broad photo, video, and storage permissions were removed. Uploads use the system picker, which does not need those permissions. Camera, microphone, and location stay available when the site asks for them.
 
 Not run, because this machine has no emulator, device, or store credentials:
 

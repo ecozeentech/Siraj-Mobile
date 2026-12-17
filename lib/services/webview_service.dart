@@ -18,6 +18,7 @@ import 'download_service.dart';
 import 'file_chooser.dart';
 import 'navigation_service.dart';
 import 'permission_service.dart';
+import 'store_billing_service.dart';
 
 class WebViewHooks {
   WebViewHooks({
@@ -62,6 +63,7 @@ class WebViewService {
   final DownloadService downloads;
   final FileChooser files;
   late final WebViewController controller;
+  final StoreBillingService billing = StoreBillingService();
 
   Uri? currentUri;
   bool _settled = false;
@@ -117,6 +119,13 @@ class WebViewService {
       WebViewConfig.shareChannel,
       onMessageReceived: _onShareMessage,
     );
+    await controller.addJavaScriptChannel(
+      'SirajBilling',
+      onMessageReceived: (message) {
+        unawaited(billing.onMessage(message.message));
+      },
+    );
+    await billing.start(controller);
     _shareReady = true;
     await controller.loadRequest(initial);
   }
@@ -129,6 +138,12 @@ class WebViewService {
       return;
     }
     if (plan.disposition == LinkDisposition.ignore) return;
+    if (plan.disposition == LinkDisposition.blocked) {
+      hooks.onNotice(
+        'Subscriptions in the app are purchased through the store.',
+      );
+      return;
+    }
     _selfLoad = plan.uri;
     await controller.loadRequest(plan.uri);
   }
@@ -210,8 +225,16 @@ class WebViewService {
         ? 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
         : current.trim();
-    if (base.contains('SIRAJMuslimApp/')) return;
-    await controller.setUserAgent('$base ${AppConfig.userAgentToken}');
+    final platform = Platform.isIOS ? 'ios' : 'android';
+    final token = '${AppConfig.userAgentToken} ($platform)';
+    final stripped = base
+        .replaceAll(
+          RegExp(r'\s*SIRAJMuslimApp/[\d.]+( \((android|ios)\))?'),
+          '',
+        )
+        .trim();
+    if (stripped.endsWith(token) || base.endsWith(token)) return;
+    await controller.setUserAgent('$stripped $token');
   }
 
   FutureOr<NavigationDecision> _onNavigation(NavigationRequest request) {
@@ -227,6 +250,12 @@ class WebViewService {
 
     switch (plan.disposition) {
       case LinkDisposition.ignore:
+      case LinkDisposition.blocked:
+        if (plan.disposition == LinkDisposition.blocked) {
+          hooks.onNotice(
+            'Subscriptions in the app are purchased through the store.',
+          );
+        }
         return NavigationDecision.prevent;
       case LinkDisposition.external:
         unawaited(_open(plan.uri));
@@ -325,6 +354,7 @@ class WebViewService {
     if (_shareReady) {
       try {
         await controller.runJavaScript(WebViewConfig.firstPartyScript);
+        await billing.publishPrices(uri);
       } on Object {
         // The document can be replaced before the script runs.
       }

@@ -9,9 +9,7 @@ abstract final class WebViewConfig {
   /// Hosts that must remain in the WebView so cookies and return URLs work.
   /// Subdomains are included by [isTrustedSessionHost].
   static const trustedSessionRoots = <String>[
-    'stripe.com',
     'paypal.com',
-    'paystack.com',
     'flutterwave.com',
     'ravepay.co',
     'razorpay.com',
@@ -25,6 +23,9 @@ abstract final class WebViewConfig {
     'accounts.google.com',
     'appleid.apple.com',
   ];
+
+  /// Digital subscriptions in the app must use the store, not a website checkout.
+  static const blockedCheckoutRoots = <String>['paystack.com', 'stripe.com'];
 
   static const externalSocialRoots = <String>[
     'instagram.com',

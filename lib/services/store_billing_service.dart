@@ -128,8 +128,9 @@ class StoreBillingService {
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final purchase in purchases) {
       if (purchase.productID != monthlyId && purchase.productID != yearlyId) {
-        if (purchase.pendingCompletePurchase)
+        if (purchase.pendingCompletePurchase) {
           await _store.completePurchase(purchase);
+        }
         continue;
       }
       switch (purchase.status) {
@@ -137,14 +138,16 @@ class StoreBillingService {
           await _tell('The store is still processing this purchase.');
         case PurchaseStatus.canceled:
           await _tell('The purchase was cancelled.');
-          if (purchase.pendingCompletePurchase)
+          if (purchase.pendingCompletePurchase) {
             await _store.completePurchase(purchase);
+          }
         case PurchaseStatus.error:
           await _tell(
             purchase.error?.message ?? 'The purchase did not complete.',
           );
-          if (purchase.pendingCompletePurchase)
+          if (purchase.pendingCompletePurchase) {
             await _store.completePurchase(purchase);
+          }
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           _open[purchase.productID] = purchase;

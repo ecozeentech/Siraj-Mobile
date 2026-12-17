@@ -1,6 +1,6 @@
 import '../config/webview_config.dart';
 
-enum LinkDisposition { inApp, external, download, ignore }
+enum LinkDisposition { inApp, external, download, ignore, blocked }
 
 class NavigationPlan {
   const NavigationPlan(this.disposition, this.uri, {this.rewritten = false});
@@ -39,6 +39,13 @@ abstract final class UrlValidator {
         : stripped;
     final rewritten = secure.scheme != stripped.scheme;
 
+    if (_matchesRoot(secure, WebViewConfig.blockedCheckoutRoots)) {
+      return NavigationPlan(
+        LinkDisposition.blocked,
+        secure,
+        rewritten: rewritten,
+      );
+    }
     if (_looksLikeDownload(secure)) {
       return NavigationPlan(
         LinkDisposition.download,

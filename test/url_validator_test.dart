@@ -54,22 +54,29 @@ void main() {
     );
   });
 
-  test('keeps payment and oauth redirects in the WebView', () {
-    expect(
-      open('https://checkout.stripe.com/c/pay/cs_test').disposition,
-      LinkDisposition.inApp,
-    );
-    expect(
-      open(
-        'https://www.facebook.com/v18.0/dialog/oauth?client_id=1&redirect_uri=https%3A%2F%2Fsirajmuslim.com',
-      ).disposition,
-      LinkDisposition.inApp,
-    );
-    expect(
-      open('https://www.facebook.com/sirajmuslim').disposition,
-      LinkDisposition.external,
-    );
-  });
+  test(
+    'blocks website subscription checkouts and keeps oauth in the WebView',
+    () {
+      expect(
+        open('https://checkout.stripe.com/c/pay/cs_test').disposition,
+        LinkDisposition.blocked,
+      );
+      expect(
+        open('https://checkout.paystack.com/pay/example').disposition,
+        LinkDisposition.blocked,
+      );
+      expect(
+        open(
+          'https://www.facebook.com/v18.0/dialog/oauth?client_id=1&redirect_uri=https%3A%2F%2Fsirajmuslim.com',
+        ).disposition,
+        LinkDisposition.inApp,
+      );
+      expect(
+        open('https://www.facebook.com/sirajmuslim').disposition,
+        LinkDisposition.external,
+      );
+    },
+  );
 
   test('downloads documents and leaves Quran audio in the page', () {
     expect(

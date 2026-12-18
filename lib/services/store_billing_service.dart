@@ -136,11 +136,13 @@ class StoreBillingService {
       switch (purchase.status) {
         case PurchaseStatus.pending:
           await _tell('The store is still processing this purchase.');
+          break;
         case PurchaseStatus.canceled:
           await _tell('The purchase was cancelled.');
           if (purchase.pendingCompletePurchase) {
             await _store.completePurchase(purchase);
           }
+          break;
         case PurchaseStatus.error:
           await _tell(
             purchase.error?.message ?? 'The purchase did not complete.',
@@ -148,10 +150,12 @@ class StoreBillingService {
           if (purchase.pendingCompletePurchase) {
             await _store.completePurchase(purchase);
           }
+          break;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           _open[purchase.productID] = purchase;
           await _submit(purchase);
+          break;
       }
     }
   }

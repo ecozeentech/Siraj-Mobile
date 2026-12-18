@@ -110,7 +110,7 @@ openssl enc -d -aes-256-cbc -pbkdf2 \
   -in dist/siraj-upload-keystore.enc -out upload-keystore.jks
 ```
 
-Keep that keystore. Every later Play upload has to be signed with the same key. `android/key.properties` and `*.jks` stay gitignored. The APK in `dist/` is the earlier debug-signed file for sideloading. Play Console will reject that APK.
+Keep that keystore. Every later Play upload has to be signed with the same key. `android/key.properties` and `*.jks` stay gitignored. `dist/SIRAJ-MUSLIM-1.0.2.apk` is the release-signed sideload build of this same version. `dist/SIRAJ-MUSLIM-1.0.0.apk` is the earlier debug-signed file. Play Console accepts the App Bundle, not these APKs.
 
 ## iOS archive
 

@@ -3,7 +3,7 @@
 Flutter application for Android and iOS. It plays the supplied SIRAJ splash animation, then loads [https://sirajmuslim.com](https://sirajmuslim.com) in an in-app WebView. The website is not redesigned. The Laravel session, authentication, and backend stay on the existing site.
 
 Application id and iOS bundle id: `com.sirajmuslim.app`  
-Version: `1.0.1+2` (`pubspec.yaml`)  
+Version: `1.0.2+3` (`pubspec.yaml`)  
 Display name: SIRAJ MUSLIM
 
 ## Startup
@@ -19,7 +19,7 @@ The video in the repo is byte-identical to the supplied animation: 652×1416, H.
 
 ## Navigation and site policy
 
-`https://sirajmuslim.com` and its subdomains stay in the WebView. Cleartext `http` links are upgraded to `https`. JavaScript, DOM storage, cookies, and the mobile user agent stay enabled. The user agent is the WebView default plus `SIRAJMuslimApp/1.0.1`.
+`https://sirajmuslim.com` and its subdomains stay in the WebView. Cleartext `http` links are upgraded to `https`. JavaScript, DOM storage, cookies, and the mobile user agent stay enabled. The user agent is the WebView default plus `SIRAJMuslimApp/1.0.2`.
 
 These hosts also stay in the WebView so a payment or sign-in redirect can return to the SIRAJ session: PayPal, Flutterwave, Razorpay, Square, Mollie, Paddle, Lemon Squeezy, Google Pay, Google accounts, and Apple ID. Paystack and Stripe checkouts are blocked in the app. A SIRAJ Plus plan is bought with Google Play Billing on Android and StoreKit on iOS, for product ids `siraj_premium_monthly` and `siraj_premium_yearly`. The receipt is sent to the signed-in Laravel session, and premium is granted only after the server confirms it. Other websites, store listings, social profiles, `tel:`, `mailto:`, `sms:`, WhatsApp, and maps open outside the app.
 
@@ -96,7 +96,7 @@ Until those exist, `autoVerify` will not claim the domain. The custom scheme `si
 
 ## Android signing
 
-`dist/SIRAJ-MUSLIM-1.0.1.aab` is the Play Console upload. It includes Google Play Billing and App Store purchases, and it is signed with the same release certificate as the first bundle:
+`dist/SIRAJ-MUSLIM-1.0.2.aab` is the Play Console upload. It includes Google Play Billing Library 9.1.0 and App Store purchases, and it is signed with the same release certificate as the first bundle:
 
 - Owner: `CN=SIRAJ MUSLIM, OU=Mobile, O=SIRAJ MUSLIM, C=US`
 - Alias: `upload`
@@ -141,7 +141,7 @@ Deployment target is iOS 15. The launch storyboard shows the splash PNG with asp
 | `flutter test` | 20 tests passed |
 | `flutter build apk --debug` | Built `build/app/outputs/flutter-apk/app-debug.apk` (171 MB) |
 | `flutter build apk --release` | Built `build/app/outputs/flutter-apk/app-release.apk` (58.7 MB), debug-signed sideload build |
-| `flutter build appbundle --release` | Rebuilt 18 December 2026. `dist/SIRAJ-MUSLIM-1.0.1.aab` (60.2 MB), versionCode 2, release-signed |
+| `flutter build appbundle --release` | Rebuilt 18 December 2026. `dist/SIRAJ-MUSLIM-1.0.2.aab` (60.3 MB), versionCode 3, Play Billing Library 9.1.0, release-signed |
 | iOS archive | Not run. No macOS or Xcode |
 
 `flutter analyze` reported no issues and `flutter test` passed 20 tests on 18 December 2026, on the store-billing revision. Earlier, on 10 December 2026, the same checks passed after the media-permission change. Broad photo, video, and storage permissions were removed. Uploads use the system picker, which does not need those permissions. Camera, microphone, and location stay available when the site asks for them.

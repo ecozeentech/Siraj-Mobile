@@ -5,8 +5,8 @@
 abstract final class AppConfig {
   static const applicationName = 'SIRAJ MUSLIM';
   static const applicationId = 'com.sirajmuslim.app';
-  static const versionName = '1.0.1';
-  static const versionCode = 2;
+  static const versionName = '1.0.2';
+  static const versionCode = 3;
 
   static final home = Uri.parse('https://sirajmuslim.com');
 
